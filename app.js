@@ -6,7 +6,7 @@
     'hero.status': 'open to new projects',
     'hero.lead': "I'm Emanuele, 20. I write backends in Java and Kotlin, Discord bots, websites and web panels, and systems for Minecraft servers. Code built to hold up under load and to be maintained over time, not patches that break on the next update.",
     'hero.cta1': 'what I can build', 'hero.cta2': 'contact me',
-    'hero.hint': 'move the cursor · click for a wave', 'hero.hintTouch': 'tap the screen for a wave',
+    'hero.hint': 'move the cursor · click the object', 'hero.hintTouch': 'tap the screen for a wave',
     'stat.years': 'years of code', 'stat.projects': 'projects shipped', 'stat.reply': 'to get a reply',
     'about.title': 'about me',
     'about.p1': 'I started in 2022 with Minecraft plugins. At first a guy who already wrote them was guiding me; the rest I learned from YouTube videos and by testing everything on a test server.',
@@ -52,11 +52,11 @@
   const UI = {
     it: {
       roles: ['Software Developer', 'Backend Java & Kotlin', 'Bot Discord', 'Siti e pannelli web', 'Plugin e mod Minecraft'],
-      steps: { boot: 'avvio', fonts: 'caricamento font', page: 'caricamento pagina', scene: 'costruzione scena 3D', done: 'pronto' }
+      steps: { boot: 'avvio', fonts: 'caricamento font', page: 'caricamento pagina', three: 'caricamento three.js', scene: 'assemblaggio scena 3D', done: 'pronto' }
     },
     en: {
       roles: ['Software Developer', 'Java & Kotlin backends', 'Discord bots', 'Websites & panels', 'Minecraft plugins & mods'],
-      steps: { boot: 'booting', fonts: 'loading fonts', page: 'loading page', scene: 'building 3D scene', done: 'ready' }
+      steps: { boot: 'booting', fonts: 'loading fonts', page: 'loading page', three: 'loading three.js', scene: 'assembling 3D scene', done: 'ready' }
     }
   };
 
@@ -307,16 +307,16 @@
   addEventListener('resize', onScroll);
   parallax();
 
-  // loader: progress follows real work (fonts, page load, 3D scene)
+  // loader: progress follows real work, and the 3D scene assembles while it runs
   const loader = $('#loader');
   const numEl = $('#ld-num'), barEl = $('#ld-bar'), stepEl = $('#ld-step');
-  const WEIGHTS = { boot: 10, fonts: 20, page: 25, scene: 45 };
-  const ORDER = ['fonts', 'page', 'scene'];
+  const WEIGHTS = { boot: 8, fonts: 12, page: 15, three: 30, scene: 35 };
+  const ORDER = ['fonts', 'page', 'three', 'scene'];
   const done = { boot: true };
   let shown = 0, finished = false, sceneApi = null;
   const seen = store.get('seen', sessionStorage);
   const t0 = performance.now();
-  const MIN = reduce ? 200 : seen ? 600 : 1500;
+  const MIN = reduce ? 200 : seen ? 1100 : 2800;
 
   function showStep() {
     if (!stepEl) return;
@@ -324,21 +324,23 @@
     if (!finished) for (const k of ORDER) { acc += WEIGHTS[k]; if (shown < acc - .5) { next = k; break; } }
     stepEl.textContent = UI[lang].steps[next];
   }
-  const mark = k => { done[k] = true; showStep(); };
+  const mark = k => { done[k] = true; };
   const target = () => Object.keys(done).reduce((s, k) => s + (WEIGHTS[k] || 0), 0);
 
   function finish() {
     finished = true;
     showStep();
     store.set('seen', '1', sessionStorage);
+    sceneApi?.setProgress(1);
+    sceneApi?.reveal();
     loader.classList.add('leaving');
-    root.classList.remove('loading');
-    root.classList.add('gl-on');
-    sceneApi?.intro();
-    sceneApi?.relayout();
-    observers();
-    onScroll();
-    setTimeout(() => loader.classList.remove('leaving'), reduce ? 0 : 1300);
+    setTimeout(() => {
+      root.classList.remove('loading');
+      sceneApi?.relayout();
+      observers();
+      onScroll();
+    }, sceneApi && !reduce ? 650 : 0);
+    setTimeout(() => loader.classList.remove('leaving'), reduce ? 0 : 1400);
   }
 
   function tickLoader(now) {
@@ -346,12 +348,12 @@
     const goal = target();
     const elapsed = now - t0;
     if (reduce) shown = goal;
-    else shown += (goal - shown) * .09 + (goal > shown ? .2 : 0);
-    shown = Math.min(shown, goal, 100);
+    else shown = Math.min(goal, (elapsed / MIN) * 100, shown + (goal - shown) * .06 + .35);
     const p = Math.floor(shown);
     if (numEl.textContent !== String(p)) { numEl.textContent = p; showStep(); }
     barEl.style.setProperty('--p', (shown / 100).toFixed(4));
-    if (goal >= 100 && shown >= 99.5 && elapsed >= MIN) { numEl.textContent = 100; finish(); return; }
+    sceneApi?.setProgress(shown / 100);
+    if (goal >= 100 && shown >= 99.5) { numEl.textContent = 100; finish(); return; }
     requestAnimationFrame(tickLoader);
   }
 
@@ -360,20 +362,39 @@
   if (document.readyState === 'complete') mark('page');
   else addEventListener('load', () => mark('page'), { once: true });
 
+  const SECTIONS = mobile ? [
+    { sel: '.hero', x: 0, y: .27, s: .4, e: 1 },
+    { sel: '#about', x: .44, y: .36, s: .16, e: .3 },
+    { sel: '#now', x: -.44, y: .36, s: .16, e: .3 },
+    { sel: '#work', x: .44, y: .36, s: .16, e: .3 },
+    { sel: '#stack', x: -.44, y: .36, s: .16, e: .3 },
+    { sel: '#path', x: .44, y: .36, s: .16, e: .3 },
+    { sel: '#contact', x: 0, y: .3, s: .22, e: .45 }
+  ] : [
+    { sel: '.hero', x: .2, y: 0, s: .7, e: 1 },
+    { sel: '#about', x: .3, y: .04, s: .55, e: .55 },
+    { sel: '#now', x: .2, y: 0, s: .8, e: .6 },
+    { sel: '#work', x: 0, y: 0, s: .85, e: .45 },
+    { sel: '#stack', x: .32, y: .06, s: .5, e: .55 },
+    { sel: '#path', x: .35, y: 0, s: .45, e: .6 },
+    { sel: '#contact', x: .27, y: .04, s: .55, e: .8 }
+  ];
+
   const canvas = $('#gl');
   (async () => {
     try {
-      const { createScene } = await import('./scene.js?v=9');
-      sceneApi = createScene(canvas, { reduce, mobile, stage: $('.hero-stage') });
+      const { createScene } = await import('./scene.js?v=15');
+      mark('three');
+      sceneApi = createScene(canvas, { reduce, mobile, stage: $('.hero-stage'), anchors: SECTIONS });
       await sceneApi.ready;
     } catch (err) {
       sceneApi = null;
       root.classList.add('no-gl');
       console.warn('3D scene unavailable:', err);
     }
-  })().finally(() => mark('scene'));
+  })().finally(() => { mark('three'); mark('scene'); });
 
-  setTimeout(() => { ORDER.forEach(k => { done[k] = true; }); }, 8000);
+  setTimeout(() => { ORDER.forEach(k => { done[k] = true; }); }, 9000);
 
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     const label = $('.arrow', b);

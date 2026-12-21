@@ -14,20 +14,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
 <div class="loader" id="loader" aria-hidden="true">
-  <div class="loader-panel top">
-    <span class="loader-brand">mqnuu<span class="red">.</span></span>
-    <span class="loader-step" id="ld-step">avvio</span>
-  </div>
-  <div class="loader-panel bottom">
-    <span class="loader-count"><span id="ld-num">0</span><small>%</small></span>
-  </div>
+  <span class="loader-brand">mqnuu<span class="red">.</span></span>
+  <span class="loader-step" id="ld-step">avvio</span>
+  <span class="loader-count"><span id="ld-num">0</span><small>%</small></span>
   <div class="loader-bar"><i id="ld-bar"></i></div>
 </div>
 
@@ -68,7 +66,7 @@
       </div>
     </div>
     <div class="hero-stage" aria-hidden="true">
-      <p class="hint intro" style="--d:900"><span class="hint-mouse" data-i18n="hero.hint">muovi il cursore · clicca per un'onda</span><span class="hint-touch" data-i18n="hero.hintTouch">tocca lo schermo per un'onda</span></p>
+      <p class="hint intro" style="--d:900"><span class="hint-mouse" data-i18n="hero.hint">muovi il cursore · clicca sull'oggetto</span><span class="hint-touch" data-i18n="hero.hintTouch">tocca lo schermo per un'onda</span></p>
     </div>
   </section>
 
@@ -244,6 +242,6 @@
   <a href="#top" data-i18n="foot.top">torna su ↑</a>
 </footer>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
