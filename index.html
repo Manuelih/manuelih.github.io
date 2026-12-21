@@ -3,21 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mqnuu — Minecraft Developer</title>
-<meta name="description" content="Emanuele (mqnuu) — sviluppatore Minecraft: core modulari, plugin su misura, mod complete Fabric e Forge, ottimizzazione dei server.">
+<title>mqnuu — Software Developer</title>
+<meta name="description" content="Emanuele (mqnuu) — software developer: backend in Java e Kotlin, bot Discord, siti e pannelli web, plugin e mod per Minecraft.">
 <meta name="theme-color" content="#09090b">
-<meta property="og:title" content="mqnuu — Minecraft Developer">
-<meta property="og:description" content="Core modulari, plugin su misura, mod complete e ottimizzazione per server Minecraft.">
+<meta property="og:title" content="mqnuu — Software Developer">
+<meta property="og:description" content="Backend, bot Discord, siti web e sistemi per Minecraft, scritti per reggere il carico e durare nel tempo.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M9 11l6 5-6 5' stroke='%23ff3b3f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='17' y='19' width='7' height='3' rx='1.5' fill='%23ff3b3f'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('loading');setTimeout(function(){document.documentElement.classList.remove('loading')},12000);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
-<div class="bg" aria-hidden="true"><pre class="bg-code" id="bg-code"></pre><pre class="bg-code hot" id="bg-hot"></pre><div class="bg-glow"></div></div>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-panel top">
+    <span class="loader-brand">mqnuu<span class="red">.</span></span>
+    <span class="loader-step" id="ld-step">avvio</span>
+  </div>
+  <div class="loader-panel bottom">
+    <span class="loader-count"><span id="ld-num">0</span><small>%</small></span>
+  </div>
+  <div class="loader-bar"><i id="ld-bar"></i></div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
 
 <header class="nav" id="top">
   <a href="#top" class="brand"><span class="brand-caret">~/</span>mqnuu<span class="cursor">_</span></a>
@@ -38,43 +52,30 @@
 <main>
 
   <section class="hero">
-    <div class="hero-text">
-      <p class="status"><span class="pulse"></span><span data-i18n="hero.status">disponibile per nuovi progetti</span></p>
-      <h1 class="hero-name">mqnuu<span class="dot">.</span></h1>
-      <p class="hero-role"><span class="prompt">&gt;</span> <span class="typed">Minecraft Developer</span></p>
-      <p class="hero-lead" data-i18n="hero.lead">Sono Emanuele, 20 anni. Sviluppo core, plugin e mod complete per server Minecraft: sistemi pensati per reggere il carico e per essere mantenuti nel tempo, non toppe che si rompono al primo aggiornamento.</p>
-      <div class="hero-cta">
+    <div class="hero-text" data-speed="0.3">
+      <p class="status intro" style="--d:0"><span class="pulse"></span><span data-i18n="hero.status">disponibile per nuovi progetti</span></p>
+      <h1 class="hero-name" aria-label="mqnuu"><span class="line" aria-hidden="true"><span class="ch" style="--i:0">m</span><span class="ch" style="--i:1">q</span><span class="ch" style="--i:2">n</span><span class="ch" style="--i:3">u</span><span class="ch" style="--i:4">u</span><span class="ch dot" style="--i:5">.</span></span></h1>
+      <p class="hero-role intro" style="--d:250"><span class="prompt">&gt;</span> <span class="typed">Software Developer</span></p>
+      <p class="hero-lead intro" style="--d:350" data-i18n="hero.lead">Sono Emanuele, 20 anni. Scrivo backend in Java e Kotlin, bot Discord, siti e pannelli web, e sistemi per server Minecraft. Codice pensato per reggere il carico ed essere mantenuto nel tempo, non toppe che si rompono al primo aggiornamento.</p>
+      <div class="hero-cta intro" style="--d:450">
         <a href="#work" class="btn btn-red"><span data-i18n="hero.cta1">cosa posso fare</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a href="#contact" class="btn btn-line" data-i18n="hero.cta2">scrivimi</a>
       </div>
-    </div>
-
-    <div class="hero-side">
-      <div class="term">
-        <div class="term-bar"><i></i><i></i><i></i><span>mqnuu@dev: ~</span></div>
-        <div class="term-body" id="term">
-          <p><span class="c-red">$</span> whoami</p>
-          <p class="c-dim">emanuele <span class="c-red">aka</span> mqnuu</p>
-          <p><span class="c-red">$</span> cat profile.yml</p>
-          <p><span class="c-key">role:</span> minecraft developer</p>
-          <p><span class="c-key">main:</span> Java 21 · Paper · Velocity</p>
-          <p><span class="c-key">mods:</span> Fabric · Forge · Mixin</p>
-          <p><span class="c-key">based:</span> Italia</p>
-          <p><span class="c-red">$</span> <span class="blink">▍</span></p>
-        </div>
-      </div>
-      <div class="stats">
+      <div class="stats intro" style="--d:550">
         <div><strong data-count="4" data-suffix="+">4+</strong><span data-i18n="stat.years">anni di codice</span></div>
         <div><strong data-count="40" data-suffix="+">40+</strong><span data-i18n="stat.projects">progetti consegnati</span></div>
         <div><strong data-count="24" data-suffix="h">24h</strong><span data-i18n="stat.reply">per una risposta</span></div>
       </div>
     </div>
+    <div class="hero-stage" aria-hidden="true">
+      <p class="hint intro" style="--d:900"><span class="hint-mouse" data-i18n="hero.hint">muovi il cursore · clicca per un'onda</span><span class="hint-touch" data-i18n="hero.hintTouch">tocca lo schermo per un'onda</span></p>
+    </div>
   </section>
 
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span>Java 21</span><span>Paper</span><span>Spigot</span><span>Velocity</span><span>Fabric</span><span>Forge</span><span>Mixin</span><span>GeckoLib</span><span>MySQL</span><span>MariaDB</span><span>HikariCP</span><span>Caffeine</span><span>Redis</span><span>Gradle</span><span>Maven</span><span>WorldGuard</span><span>LuckPerms</span><span>Linux</span>
-      <span>Java 21</span><span>Paper</span><span>Spigot</span><span>Velocity</span><span>Fabric</span><span>Forge</span><span>Mixin</span><span>GeckoLib</span><span>MySQL</span><span>MariaDB</span><span>HikariCP</span><span>Caffeine</span><span>Redis</span><span>Gradle</span><span>Maven</span><span>WorldGuard</span><span>LuckPerms</span><span>Linux</span>
+      <span>Java 21</span><span>Kotlin</span><span>TypeScript</span><span>Node.js</span><span>discord.js</span><span>JDA</span><span>HTML &amp; CSS</span><span>MySQL</span><span>Redis</span><span>Paper</span><span>Velocity</span><span>Fabric</span><span>Forge</span><span>Gradle</span><span>Git</span><span>Linux</span>
+      <span>Java 21</span><span>Kotlin</span><span>TypeScript</span><span>Node.js</span><span>discord.js</span><span>JDA</span><span>HTML &amp; CSS</span><span>MySQL</span><span>Redis</span><span>Paper</span><span>Velocity</span><span>Fabric</span><span>Forge</span><span>Gradle</span><span>Git</span><span>Linux</span>
     </div>
   </div>
 
@@ -82,21 +83,28 @@
     <header class="sec-head"><span class="sec-num">01</span><h2 data-i18n="about.title">chi sono</h2><span class="sec-line"></span></header>
     <div class="about">
       <div class="about-text">
-        <p data-i18n="about.p1">Ho iniziato nel 2022. All'inizio mi seguiva un ragazzo che i plugin li scriveva già, il resto l'ho imparato da video su YouTube e provando tutto sul mio server di test.</p>
-        <p data-i18n="about.p2">Il primo plugin che ho finito era un mio Essentials fatto in casa: /gmc, /gms, /fly, /heal, /tp. Niente di che, ma funzionava e l'avevo scritto io. Poi sono arrivati i primi lavori per server di amici, e da lì sistemi sempre più grandi: kit, economie, fino al core completo di un server prison.</p>
-        <p data-i18n="about.p3">Oggi lavoro soprattutto con server roleplay: core a moduli, plugin su misura e mod Fabric e Forge. Il lavoro migliore è quando il server è pieno e nessuno si accorge del mio codice, perché semplicemente va.</p>
+        <p data-i18n="about.p1">Ho iniziato nel 2022 con i plugin per Minecraft. All'inizio mi seguiva un ragazzo che li scriveva già, il resto l'ho imparato da video su YouTube e provando tutto su un server di test.</p>
+        <p data-i18n="about.p2">Da lì i sistemi sono diventati sempre più grandi: economie, il core completo di un server prison, poi le mod Fabric e Forge. Strada facendo il lavoro si è allargato: bot Discord, backend e siti, per le stesse community e per clienti privati.</p>
+        <p data-i18n="about.p3">Oggi i progetti sono diversi ma il metodo è lo stesso: capire cosa serve, scriverlo pulito, misurarlo. Il lavoro migliore è quello di cui nessuno si accorge, perché semplicemente va.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>mqnuu@dev: ~</span></div>
+          <div class="term-body" id="term">
+            <p><span class="c-red">$</span> whoami</p>
+            <p class="c-dim">emanuele <span class="c-red">aka</span> mqnuu</p>
+          </div>
+        </div>
       </div>
-      <aside class="about-card">
+      <aside class="about-card" data-speed="0.08">
         <figure class="shot">
           <img src="img/me.png" alt="Emanuele" width="256" height="256" loading="lazy">
           <span class="shot-corner tl"></span><span class="shot-corner tr"></span><span class="shot-corner bl"></span><span class="shot-corner br"></span>
         </figure>
         <div class="about-who">
           <strong>Emanuele</strong>
-          <span class="mono-dim">Minecraft Developer</span>
+          <span class="mono-dim">Software Developer</span>
         </div>
         <ul class="about-list">
-          <li><span data-i18n="about.l1">focus</span><b>core · plugin · mod</b></li>
+          <li><span data-i18n="about.l1">focus</span><b>backend · bot · web · minecraft</b></li>
           <li><span data-i18n="about.l2">risposta</span><b data-i18n="about.l2v">entro 24h</b></li>
           <li><span data-i18n="about.l3">lingue</span><b>IT · EN</b></li>
         </ul>
@@ -116,10 +124,10 @@
           </div>
         </div>
         <p data-i18n="now.d1">Lavoro come developer su AtlantisRP, un roleplay italiano su Minecraft ambientato alle Isole Canarie.</p>
-        <p data-i18n="now.d2">Faccio parte del team che sviluppa il server: scrivo moduli e sistemi di gameplay, li testo e li porto in produzione su una community attiva ogni giorno.</p>
+        <p data-i18n="now.d2">Faccio parte del team che sviluppa il server: scrivo moduli e sistemi di gameplay, li testo e li porto in produzione su una community attiva ogni giorno. In parallelo seguo i miei progetti freelance.</p>
         <a class="btn btn-line" href="https://atlantisrp.it/" target="_blank" rel="noopener">atlantisrp.it <span aria-hidden="true">↗</span></a>
       </div>
-      <figure class="now-video">
+      <figure class="now-video" data-speed="0.06">
         <video src="img/atlantis/trailer.mp4" poster="img/atlantis/poster.webp" preload="none" playsinline></video>
         <button class="now-play" type="button" aria-label="Guarda il trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button>
         <figcaption data-i18n="now.cap">trailer ufficiale di AtlantisRP</figcaption>
@@ -129,65 +137,71 @@
 
   <section class="section" id="work">
     <header class="sec-head"><span class="sec-num">03</span><h2 data-i18n="work.title">cosa faccio</h2><span class="sec-line"></span></header>
-    <p class="sec-sub" data-i18n="work.sub">Lavoro per server e clienti privati, quindi qui non trovi nomi: trovi cosa posso costruire per il tuo.</p>
+    <p class="sec-sub" data-i18n="work.sub">Lavoro per clienti privati, quindi qui non trovi nomi: trovi cosa posso costruire per te.</p>
     <div class="work">
       <article class="svc">
-        <div class="svc-top"><span class="svc-num">01</span><span class="svc-path">~/core</span></div>
-        <h3 data-i18n="w1.t">Core modulari</h3>
-        <p data-i18n="w1.d">La base di tutto il server: un core che gestisce database, cache, comandi e messaggi, e ogni sistema in un modulo a parte. Aggiungi o aggiorni un pezzo senza toccare gli altri.</p>
+        <div class="svc-top"><span class="svc-num" data-speed="-0.05">01</span><span class="svc-path">~/backend</span></div>
+        <h3 data-i18n="w1.t">Backend e API</h3>
+        <p data-i18n="w1.d">Il motore dietro un prodotto: API, database, cache e lavori in background. Strutturato a moduli, così una parte si aggiorna senza rompere le altre.</p>
         <ul>
-          <li data-i18n="w1.a">API interne versionate per tutti i moduli</li>
-          <li data-i18n="w1.b">Database asincrono con cache, niente lag sul main thread</li>
-          <li data-i18n="w1.c">Reti con proxy Velocity e più server</li>
+          <li data-i18n="w1.a">API documentate e versionate</li>
+          <li data-i18n="w1.b">Database asincrono con cache, risposte veloci anche sotto carico</li>
+          <li data-i18n="w1.c">Profiling e ottimizzazione dove pesa davvero</li>
         </ul>
-        <div class="tags"><span>Paper</span><span>Velocity</span><span>MariaDB</span><span>Redis</span></div>
+        <div class="tags"><span>Java</span><span>Kotlin</span><span>MySQL</span><span>Redis</span></div>
       </article>
       <article class="svc">
-        <div class="svc-top"><span class="svc-num">02</span><span class="svc-path">~/mods</span></div>
-        <h3 data-i18n="w2.t">Sviluppo di mod complete</h3>
-        <p data-i18n="w2.d">Mod Fabric e Forge dall'idea al jar finito: contenuti, GUI, entità animate e comunicazione client-server. Pronte per il modpack del tuo server, lato server dove serve.</p>
+        <div class="svc-top"><span class="svc-num" data-speed="-0.05">02</span><span class="svc-path">~/bots</span></div>
+        <h3 data-i18n="w2.t">Bot Discord</h3>
+        <p data-i18n="w2.d">Bot su misura per server e community: ticket, moderazione, ruoli automatici, shop e collegamenti con i servizi che usi già.</p>
         <ul>
-          <li data-i18n="w2.a">Mixin mirati invece di patch fragili</li>
-          <li data-i18n="w2.b">Networking con dati validati dal server</li>
-          <li data-i18n="w2.c">Port tra versioni del gioco</li>
+          <li data-i18n="w2.a">Slash command, bottoni e moduli</li>
+          <li data-i18n="w2.b">Collegati a database, siti e server di gioco</li>
+          <li data-i18n="w2.c">Log e pannelli per lo staff</li>
         </ul>
-        <div class="tags"><span>Fabric</span><span>Forge</span><span>Mixin</span><span>GeckoLib</span></div>
+        <div class="tags"><span>TypeScript</span><span>Node.js</span><span>discord.js</span><span>JDA</span></div>
       </article>
       <article class="svc">
-        <div class="svc-top"><span class="svc-num">03</span><span class="svc-path">~/plugins</span></div>
-        <h3 data-i18n="w3.t">Plugin e gameplay su misura</h3>
-        <p data-i18n="w3.d">Sistemi pensati per il tuo server: economie, mestieri, gamemode roleplay e prison, GUI e comandi. Configurabili senza ricompilare e integrati con i plugin che usi già.</p>
+        <div class="svc-top"><span class="svc-num" data-speed="-0.05">03</span><span class="svc-path">~/web</span></div>
+        <h3 data-i18n="w3.t">Siti e pannelli web</h3>
+        <p data-i18n="w3.d">Siti veloci e pannelli di gestione: landing, dashboard, aree admin per ordini e utenti. Leggeri, responsive e collegati al tuo backend.</p>
         <ul>
-          <li data-i18n="w3.a">Config e messaggi modificabili dallo staff</li>
-          <li data-i18n="w3.b">Integrazione con Vault, WorldGuard, LuckPerms, PlaceholderAPI</li>
-          <li data-i18n="w3.c">Pannelli staff e strumenti di moderazione</li>
+          <li data-i18n="w3.a">Responsive dal telefono al monitor grande</li>
+          <li data-i18n="w3.b">Pannelli admin con accesso e permessi</li>
+          <li data-i18n="w3.c">Collegati ad API e database esistenti</li>
         </ul>
-        <div class="tags"><span>Paper</span><span>Spigot</span><span>Vault</span><span>WorldGuard</span></div>
+        <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>TypeScript</span></div>
       </article>
       <article class="svc">
-        <div class="svc-top"><span class="svc-num">04</span><span class="svc-path">~/perf</span></div>
-        <h3 data-i18n="w4.t">Ottimizzazione e performance</h3>
-        <p data-i18n="w4.d">Il server lagga e non sai perché? Lo misuro con un profiler, trovo cosa pesa e lo sistemo: query spostate fuori dal main thread, cache, tick più leggeri.</p>
+        <div class="svc-top"><span class="svc-num" data-speed="-0.05">04</span><span class="svc-path">~/minecraft</span></div>
+        <h3 data-i18n="w4.t">Plugin e mod per Minecraft</h3>
+        <p data-i18n="w4.d">Da dove sono partito e dove lavoro ancora ogni giorno: core a moduli, plugin su misura, mod Fabric e Forge, server che non laggano.</p>
         <ul>
-          <li data-i18n="w4.a">Analisi del lag per plugin e per metodo</li>
-          <li data-i18n="w4.b">Riscrittura dei punti che pesano davvero</li>
-          <li data-i18n="w4.c">Report chiaro su cosa è cambiato</li>
+          <li data-i18n="w4.a">Core modulari per Paper e reti Velocity</li>
+          <li data-i18n="w4.b">Mod complete con Mixin e GeckoLib</li>
+          <li data-i18n="w4.c">Analisi del lag e riscrittura dei punti critici</li>
         </ul>
-        <div class="tags"><span>Profiling</span><span>HikariCP</span><span>Caffeine</span><span>Async</span></div>
+        <div class="tags"><span>Paper</span><span>Velocity</span><span>Fabric</span><span>Forge</span></div>
       </article>
     </div>
   </section>
 
   <section class="section" id="stack">
     <header class="sec-head"><span class="sec-num">04</span><h2 data-i18n="stack.title">stack</h2><span class="sec-line"></span></header>
-    <p class="sec-sub" data-i18n="stack.sub">Gli strumenti che uso ogni giorno, dal codice al server acceso.</p>
+    <p class="sec-sub" data-i18n="stack.sub">Gli strumenti che uso ogni giorno, dall'editor al server acceso.</p>
     <div class="stack">
-      <div class="stack-item"><img src="img/stack/java.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Java</span><span data-i18n="st.java">plugin &amp; mod</span></div>
-      <div class="stack-item"><img src="img/stack/kotlin.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Kotlin</span><span data-i18n="st.kotlin">plugin &amp; app</span></div>
+      <div class="stack-item"><img src="img/stack/java.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Java</span><span data-i18n="st.java">backend &amp; plugin</span></div>
+      <div class="stack-item"><img src="img/stack/kotlin.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Kotlin</span><span data-i18n="st.kotlin">backend &amp; app</span></div>
+      <div class="stack-item"><img src="img/stack/typescript.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">TypeScript</span><span data-i18n="st.ts">bot &amp; web</span></div>
+      <div class="stack-item"><img src="img/stack/javascript.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">JavaScript</span><span data-i18n="st.js">web</span></div>
+      <div class="stack-item"><img src="img/stack/nodejs.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Node.js</span><span data-i18n="st.node">bot &amp; tool</span></div>
+      <div class="stack-item"><img src="img/stack/discord.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Discord</span><span data-i18n="st.discord">bot</span></div>
+      <div class="stack-item"><img src="img/stack/html.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">HTML</span><span data-i18n="st.html">struttura</span></div>
+      <div class="stack-item"><img src="img/stack/css.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">CSS</span><span data-i18n="st.css">stile</span></div>
       <div class="stack-item"><img src="img/stack/redis.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Redis</span><span data-i18n="st.redis">cache &amp; sync</span></div>
-      <div class="stack-item"><img src="img/stack/lua.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Lua</span><span data-i18n="st.lua">script</span></div>
       <div class="stack-item"><img src="img/stack/mysql.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">MySQL</span><span data-i18n="st.db">database</span></div>
       <div class="stack-item"><img src="img/stack/sqlite.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">SQLite</span><span data-i18n="st.db2">dati locali</span></div>
+      <div class="stack-item"><img src="img/stack/lua.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Lua</span><span data-i18n="st.lua">script</span></div>
       <div class="stack-item"><img src="img/stack/gradle.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Gradle</span><span data-i18n="st.build">build</span></div>
       <div class="stack-item"><img src="img/stack/maven.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Maven</span><span data-i18n="st.maven">build</span></div>
       <div class="stack-item"><img src="img/stack/git.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Git</span><span data-i18n="st.git">versioni</span></div>
@@ -200,19 +214,19 @@
   <section class="section" id="path">
     <header class="sec-head"><span class="sec-num">05</span><h2 data-i18n="path.title">percorso</h2><span class="sec-line"></span></header>
     <ol class="timeline">
-      <li><span class="tl-when" data-i18n="tl.1w">oggi</span><div><h3 data-i18n="tl.1t">Developer su AtlantisRP</h3><p data-i18n="tl.1d">Sviluppo per AtlantisRP, roleplay italiano ambientato alle Canarie. In parallelo prendo lavori freelance: core a moduli, plugin su misura e mod.</p><div class="tags"><span>Java 21</span><span>Paper</span><span>Redis</span><span>Linux</span></div></div></li>
-      <li><span class="tl-when">2025</span><div><h3 data-i18n="tl.2t">Le prime mod</h3><p data-i18n="tl.2d">Passo anche a Fabric e Forge: mixin, pacchetti tra client e server, entità animate. Un altro mondo rispetto ai plugin.</p><div class="tags"><span>Fabric</span><span>Forge</span><span>Mixin</span></div></div></li>
-      <li><span class="tl-when">2024</span><div><h3 data-i18n="tl.3t">Il primo core vero</h3><p data-i18n="tl.3d">Il core di un server prison: più valute, rankup e prestige. Prima volta con MySQL e query asincrone, e prima volta che il lag diventava un problema mio.</p><div class="tags"><span>MySQL</span><span>HikariCP</span><span>Paper</span></div></div></li>
-      <li><span class="tl-when">2023</span><div><h3 data-i18n="tl.4t">Lavori per altri server</h3><p data-i18n="tl.4d">Kit, scoreboard, comandi e piccoli sistemi per server di amici e conoscenti. Qui ho imparato a leggere i log e a non far crashare niente.</p><div class="tags"><span>Spigot</span><span>YAML</span></div></div></li>
-      <li><span class="tl-when">2022</span><div><h3 data-i18n="tl.5t">I primi plugin</h3><p data-i18n="tl.5d">Seguito da un ragazzo e con tanti video su YouTube. Il primo plugin sostituiva Essentials: /gmc, /gms, /fly, /heal.</p><div class="tags"><span>Spigot</span><span>Java</span></div></div></li>
+      <li><span class="tl-when" data-i18n="tl.1w">oggi</span><div><h3 data-i18n="tl.1t">AtlantisRP e lavori freelance</h3><p data-i18n="tl.1d">Sviluppo per AtlantisRP, roleplay italiano su Minecraft. In parallelo prendo lavori freelance: backend, bot Discord, siti e plugin su misura.</p><div class="tags"><span>Java 21</span><span>Kotlin</span><span>TypeScript</span><span>Linux</span></div></div></li>
+      <li><span class="tl-when">2025</span><div><h3 data-i18n="tl.2t">Le prime mod</h3><p data-i18n="tl.2d">Passo anche a Fabric e Forge: mixin, pacchetti tra client e server, entità animate. Prima volta con codice che gira sul computer di chi gioca.</p><div class="tags"><span>Fabric</span><span>Forge</span><span>Mixin</span></div></div></li>
+      <li><span class="tl-when">2024</span><div><h3 data-i18n="tl.3t">Il primo progetto grande</h3><p data-i18n="tl.3d">Il core di un server prison: più valute, rankup e prestige. Prima volta con MySQL e query asincrone, e prima volta che le prestazioni diventavano un problema mio.</p><div class="tags"><span>MySQL</span><span>HikariCP</span><span>Paper</span></div></div></li>
+      <li><span class="tl-when">2023</span><div><h3 data-i18n="tl.4t">I primi clienti</h3><p data-i18n="tl.4d">Kit, scoreboard, comandi e piccoli sistemi per amici e conoscenti. Qui ho imparato a leggere i log, a parlare con chi mi chiede un lavoro e a non far crashare niente.</p><div class="tags"><span>Spigot</span><span>YAML</span></div></div></li>
+      <li><span class="tl-when">2022</span><div><h3 data-i18n="tl.5t">Le prime righe di codice</h3><p data-i18n="tl.5d">Seguito da un ragazzo e con tanti video su YouTube. Il primo programma finito era un plugin che sostituiva Essentials: /gmc, /gms, /fly, /heal.</p><div class="tags"><span>Spigot</span><span>Java</span></div></div></li>
     </ol>
   </section>
 
   <section class="section" id="contact">
     <header class="sec-head"><span class="sec-num">06</span><h2 data-i18n="contact.title">contatti</h2><span class="sec-line"></span></header>
     <div class="contact">
-      <div>
-        <p class="contact-big" data-i18n="contact.big">Hai un'idea per il tuo server?<br><span class="red">Parliamone.</span></p>
+      <div data-speed="0.08">
+        <p class="contact-big" data-i18n="contact.big">Hai un progetto in mente?<br><span class="red">Parliamone.</span></p>
         <p class="sec-sub" data-i18n="contact.sub">Raccontami cosa ti serve, tempi e budget indicativi. Rispondo di solito in giornata.</p>
       </div>
       <div class="links">
@@ -226,10 +240,10 @@
 
 <footer class="foot">
   <span>© <span id="year">2026</span> mqnuu</span>
-  <span class="mono-dim" data-i18n="foot">scritto a mano, niente framework</span>
+  <span class="mono-dim" data-i18n="foot">scritto a mano, three.js per il 3D</span>
   <a href="#top" data-i18n="foot.top">torna su ↑</a>
 </footer>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
