@@ -45,7 +45,7 @@ const CLASSES = {
 };
 const NAMES = Object.keys(CLASSES);
 const C = Object.fromEntries(NAMES.map((n, i) => [n, i]));
-const CHARS = [...new Set(NAMES.map(n => CLASSES[n][1]).join('') + "|-+='.[]")];
+const CHARS = [...new Set(NAMES.map(n => CLASSES[n][1]).join('') + "|-+='.[]_,()Y\"")];
 const CH = Object.fromEntries(CHARS.map((c, i) => [c, i]));
 const SETS = NAMES.map(n => [...CLASSES[n][1]].map(c => CH[c]));
 
@@ -73,7 +73,8 @@ const CODE = [
   [21.6, ''],
   [21.8, '        sky.snow(Wind.HEAVY);'],
   [23.6, '        tree.gifts(4).wrap();'],
-  [26.4, ''],
+  [25.4, '        sky.sleigh().fly();'],
+  [27.2, ''],
   [28.4, '        say("buon natale");'],
   [30.6, '    }'],
   [31.0, '}']
@@ -86,9 +87,25 @@ const GIFTS = [
   { x: 0.84, rows: [" \\/  ", "+-=-+", "+-=-+"], cls: C.red }
 ];
 
+const SLEIGH = { from: 26.05, to: 36.4, rows: [
+  '   o                     ',
+  ' _/#\\_       Y    Y    Y ',
+  '(#####)~~~,""\'~,""\'~,""\' ',
+  ' \\___\\_/   /\\   /\\   /\\  '
+] };
+
+const HOUSE = [
+  '   []_____  ',
+  '  /#######\\ ',
+  ' /#########\\',
+  '  | [] [] | ',
+  '  |   _   | ',
+  '  |__| |__| '
+];
+
 const TEXT = {
-  it: { title: 'Buon Natale', sub: 'da mqnuu', again: 'rivedi', back: 'torna al portfolio', close: 'Chiudi', mute: 'Disattiva audio', unmute: 'Attiva audio', label: 'Animazione di Natale' },
-  en: { title: 'Merry Christmas', sub: 'from mqnuu', again: 'replay', back: 'back to the portfolio', close: 'Close', mute: 'Mute', unmute: 'Unmute', label: 'Christmas animation' }
+  it: { title: 'Buon Natale', sub: 'da mqnuu', again: 'rivedi', back: 'torna al portfolio', close: 'Chiudi', mute: 'Disattiva audio', unmute: 'Attiva audio', label: 'Animazione di Natale', hint: 'apri i regali · trascina per girare l\'albero', gifts: ['0 bug', '20 TPS', 'caffè', 'build ok'] },
+  en: { title: 'Merry Christmas', sub: 'from mqnuu', again: 'replay', back: 'back to the portfolio', close: 'Close', mute: 'Mute', unmute: 'Unmute', label: 'Christmas animation', hint: 'open the gifts · drag to spin the tree', gifts: ['0 bugs', '20 TPS', 'coffee', 'build ok'] }
 };
 
 const envelope = y => 0.05 + 0.95 * Math.pow(clamp(1 - y), 0.92);
@@ -210,7 +227,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     </div>
     <div class="xmas-msg">
       <p class="xmas-title">${[...tx.title].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</p>
-      <p class="xmas-sub">${tx.sub} · ${new Date().getFullYear()}</p>
+      <p class="xmas-sub"><span>${tx.sub} · ${new Date().getFullYear()}</span><span>${tx.hint}</span></p>
       <div class="xmas-end">
         <button class="btn btn-red xmas-again" type="button">${tx.again}</button>
         <button class="btn btn-line xmas-back" type="button">${tx.back}</button>
@@ -230,8 +247,9 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
   const LAMP_GLOW = [GLOW.warm, GLOW.white, GLOW.cool, GLOW.red];
 
   let W, H, dpr, cw, rh, cols, rows, stageH, cx, baseY, treeH, treeR, groundY, atlas, atlasBig, sky;
-  let a, cls, ch, tA, tC, tZ, tG, hash, bgA, bgC, twinkle;
+  let a, cls, ch, tA, tC, tZ, tG, hash, bgA, bgC, bgG, twinkle, house = null;
   let sideways = false, moon = { x: 0, y: 0, r: 0 };
+  let clock = 1, spin = 0, spinV = 0, opened = [0, 0, 0, 0], boxes = [];
   let flakes = [], bokeh = [], sparks = [];
 
   function makeAtlas(scale) {
@@ -282,7 +300,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     const n = cols * rows, rnd = rng(77);
     a = new Float32Array(n); cls = new Uint8Array(n); ch = new Uint8Array(n);
     tA = new Float32Array(n); tC = new Uint8Array(n); tZ = new Float32Array(n); tG = new Int16Array(n);
-    hash = new Float32Array(n); bgA = new Float32Array(n); bgC = new Uint8Array(n); twinkle = new Float32Array(n);
+    hash = new Float32Array(n); bgA = new Float32Array(n); bgC = new Uint8Array(n); bgG = new Int16Array(n).fill(-1); twinkle = new Float32Array(n);
     for (let i = 0; i < n; i++) hash[i] = rnd();
     buildBackdrop(rnd);
 
@@ -327,9 +345,24 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
       const x = rnd() * cols, h = 2 + rnd() * 5 | 0, foot = Math.floor(hill(x * cw) / rh);
       for (let k = 0; k < h; k++) for (let d = -k; d <= k; d++) put(Math.round(x + d), foot - h + k, C.far, 0.34 + rnd() * 0.2);
     }
+    house = null;
+    const room = (cx - treeR * 1.06) / cw;
+    if (room >= 13 && H >= 520) {
+      const c0 = Math.round(room / 2 - 6), foot = Math.floor(hill((c0 + 6) * cw) / rh), r0 = foot - HOUSE.length + 1;
+      HOUSE.forEach((row, r) => [...row].forEach((s, c) => {
+        const wall = r > 2 && c > 1 && c < 11;
+        if (s === ' ' && !wall) return;
+        const k = r === 3 && (s === '[' || s === ']') ? C.gold : r < 3 && s !== '[' && s !== ']' ? C.snow : C.trunk;
+        put(c0 + c, r0 + r, k, s === ' ' ? 0 : k === C.gold ? 1 : 0.62);
+        const i = (r0 + r) * cols + c0 + c;
+        if (s !== ' ' && i >= 0 && i < bgG.length) bgG[i] = CH[s];
+      }));
+      house = { x: (c0 + 4) * cw, y: r0 * rh, wx: (c0 + 6.5) * cw, wy: (r0 + 3.5) * rh };
+    }
     for (let c = 0; c < cols; c++) {
       const top = Math.floor(hill(c * cw) / rh);
       for (let r = top; r < rows; r++) {
+        if (bgG[r * cols + c] >= 0) continue;
         const depth = r - top;
         const on = depth === 0 || (c + (r % 2) * 2) % 4 === 0 || rnd() < 0.05;
         put(c, r, C.ground, on ? (depth === 0 ? 0.62 : 0.4 * Math.exp(-depth / 16) + 0.07) : 0);
@@ -351,10 +384,11 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     const start = easeOut((t - l.on) / 0.35), flash = Math.exp(-(t - l.on) * 3) * 0.7;
     const slow = 0.62 + 0.25 * Math.sin(t * 1.3 + l.phase);
     if (t < BEAT0 || reduce) return start * slow + flash;
+    const poke = l.poke && t >= l.poke ? Math.exp(-(t - l.poke) * 2.2) : 0;
     const b = (t - BEAT0) / BEAT, k = Math.floor(b);
     const hit = Math.exp(-(b - k) * 2.1);
     const beat = 0.34 + (k % 2 === l.group ? 0.8 : 0.22) * hit;
-    return lerp(beat, slow, ease((t - 36.5) / 3.5)) * start + flash;
+    return lerp(beat, slow, ease((t - 36.5) / 3.5)) * start + flash + poke;
   }
 
   function camera(t) {
@@ -392,10 +426,11 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
         v = f * (0.2 + 0.14 * warm) * ((c + r) % 2 ? 1 : 0.35);
         k = d < 0.15 ? C.blue : C.teal;
       }
-      tA[i] = v * night; tC[i] = k; tZ[i] = -9; tG[i] = -1;
+      if (k === C.gold && v) v *= 0.45 + warm * 0.55;
+      tA[i] = v * night; tC[i] = k; tZ[i] = -9; tG[i] = bgG[i];
     }
 
-    const rot = reduce ? 0.6 : t * 0.2 + Math.max(0, t - STAR) * 0.07;
+    const rot = (reduce ? 0.6 : t * 0.2 + Math.max(0, t - STAR) * 0.07) + spin;
     const ca = Math.cos(rot), sa = Math.sin(rot), { x, y, z, born, light, kind, snowAt } = tree;
     const lift = 0.13 * treeR;
     for (let i = 0; i < tree.n; i++) {
@@ -456,11 +491,14 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
       const k = (t - 24.04 - i * BEAT * 2) / 0.45;
       if (k < 0) return;
       const drop = reduce ? 0 : (1 - easeOut(k)) * 6;
+      const open = opened[i] ? easeOut((clock - opened[i]) / 0.5) : 0;
       const w = f.rows[1].length, c0 = Math.round((cx + f.x * treeR) / cw - w / 2), r0 = Math.round(groundY / rh + 2.2 + (i % 2) - f.rows.length - drop);
+      boxes[i] = { x: c0 * cw, y: r0 * rh, w: w * cw, h: f.rows.length * rh };
       f.rows.forEach((row, r) => [...row].forEach((s, c) => {
+        if (open && r === 0) return;
         const inside = r > 0;
         if (s === ' ' && !inside) return;
-        plot((c0 + c + 0.5) * cw, (r0 + r + 0.5) * rh, 2 + i * 0.01, r === 0 || s === '=' ? C.ribbon : f.cls, s === ' ' ? 0 : 0.95, CH[s] ?? CH['+']);
+        plot((c0 + c + 0.5 + (r === 1 ? open * 1.5 : 0)) * cw, (r0 + r + 0.5 - (r === 1 ? open * 1.4 : 0)) * rh, 2 + i * 0.01, r === 0 || s === '=' ? C.ribbon : f.cls, s === ' ' ? 0 : 0.95, CH[s] ?? CH['+']);
       }));
     });
 
@@ -492,6 +530,30 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     g.drawImage(img, x - r, y - r, r * 2, r * 2);
   }
 
+  // la slitta passa dietro l'albero: i caratteri coperti dai rami non si disegnano
+  function drawSleigh(t, at) {
+    const k = (t - SLEIGH.from) / (SLEIGH.to - SLEIGH.from);
+    if (reduce || k <= 0 || k >= 1) return;
+    const len = SLEIGH.rows[0].length, x0 = lerp(-len * cw - 10, W + 10, k);
+    const yAt = x => { const q = clamp(x / W, -0.2, 1.2); return stageH * (0.36 - 0.3 * q) + Math.sin(q * 9 + t * 0.8) * rh * 0.6; };
+    SLEIGH.rows.forEach((row, r) => [...row].forEach((s, c) => {
+      if (s === ' ') return;
+      const x = x0 + c * cw, y = yAt(x) + r * rh;
+      const col = Math.floor(x / cw + 0.5), line = Math.floor(y / rh + 0.5);
+      if (col >= 0 && line >= 0 && col < cols && line < rows && tZ[line * cols + col] > -1) return;
+      const stride = r === 3 && c > 8 && Math.floor(t / BEAT * 2 + c / 5) % 2;
+      const kind = s === '~' ? C.ribbon : c < 8 ? (r === 0 ? C.lamp : r === 3 ? C.gold : C.red) : C.trunk;
+      g.globalAlpha = 1;
+      g.drawImage(at.c, (stride ? CH['|'] : CH[s]) * at.w, kind * at.h, at.w, at.h, x, y, cw, rh);
+    }));
+    g.globalCompositeOperation = 'lighter';
+    const nose = x0 + (len - 1) * cw;
+    glow(GLOW.red, nose, yAt(nose) + rh * 2.4, rh * 1.7, 0.95);
+    glow(GLOW.gold, x0 + cw * 3, yAt(x0) + rh * 2, rh * 5, 0.28);
+    g.globalCompositeOperation = 'source-over';
+    if (Math.random() < 0.45) spark(x0, yAt(x0) + rh * 2.5, 12, 1.2);
+  }
+
   function draw(t, dt, s) {
     const cam = camera(t), fy = cam.fy ?? H / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -504,6 +566,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     const oy = clamp(stageH / 2 - fy * cam.s, H - H * cam.s, 0);
     g.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * ox, dpr * oy);
     const at = cam.s > 1.015 ? atlasBig : atlas;
+    drawSleigh(t, at);
     const r0 = Math.max(0, Math.floor(-oy / cam.s / rh)), r1 = Math.min(rows, Math.ceil((H - oy) / cam.s / rh));
     const c0 = Math.max(0, Math.floor(-ox / cam.s / cw)), c1 = Math.min(cols, Math.ceil((W - ox) / cam.s / cw));
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
@@ -552,6 +615,35 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
       }
       if (Math.random() < 0.7) { const p = cometAt(k); spark(p[0], p[1], 14, 0.9); }
     }
+
+    if (house) {
+      glow(GLOW.gold, house.wx, house.wy, rh * 5, night * (0.16 + s.warm * 0.3 + 0.03 * Math.sin(t * 7)));
+      g.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 6; i++) {
+        const q = ((reduce ? 0 : t * 0.16) + i / 6) % 1;
+        g.globalAlpha = night * 0.4 * Math.sin(q * Math.PI);
+        g.drawImage(at.c, CH[i % 2 ? '~' : 'o'] * at.w, C.star * at.h, at.w, at.h, house.x + Math.sin(q * 5 + i) * cw * 1.2 * q + q * cw * 3, house.y - rh - q * rh * 6, cw, rh);
+      }
+      g.globalCompositeOperation = 'lighter';
+    }
+    opened.forEach((from, i) => {
+      const age = clock - from, b = boxes[i];
+      if (!from || !b) return;
+      const x = b.x + b.w / 2;
+      glow(GLOW.gold, x, b.y + rh, rh * 4.5, 0.5 + 0.4 * Math.exp(-age * 2));
+      if (age > 3.4) return;
+      const size = Math.max(13, rh * 1.15);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = clamp(age * 5) * clamp((3.4 - age) * 1.6);
+      g.font = `700 ${size}px "JetBrains Mono", ui-monospace, Consolas, monospace`;
+      g.textAlign = 'center';
+      const half = g.measureText(tx.gifts[i]).width / 2 + 8, y = b.y - easeOut(age / 1.6) * rh * 2.2, mid = clamp(x, half, W - half);
+      g.fillStyle = 'rgba(7,10,22,.86)';
+      g.fillRect(mid - half, y - size, half * 2, size * 1.45);
+      g.fillStyle = '#ffe37a';
+      g.fillText(tx.gifts[i], mid, y);
+      g.globalCompositeOperation = 'lighter';
+    });
 
     const heavy = ease((t - STAR) / 5);
     const wind = Math.sin(t * 0.23) * 9 + heavy * 6;
@@ -620,6 +712,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
   }
 
   let t = 0, last = 0, raf = 0, closing = false, silent = !audio, waited = 0, ignited = false, lastBar = -1, ended = false;
+  const sub = $('.xmas-sub');
   if (audio) {
     audio.addEventListener('error', () => { silent = true; });
     if (audio.error) silent = true;
@@ -638,11 +731,54 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     return Math.abs(err) > 0.2 ? audio.currentTime : next + err * 0.06;
   }
 
+  // interazione: trascinando si gira l'albero, con un tocco si aprono i regali o si fanno brillare le luci
+  let grab = null;
+  const boxAt = (x, y) => t < 26 && !reduce ? -1 : boxes.findIndex(b => b && x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 8 && y < b.y + b.h + 8);
+  const onTree = (x, y) => y < groundY && y > baseY - treeH * 1.25 && Math.abs(x - cx) < treeR * (0.28 + 0.9 * clamp(1 - (baseY - y) / treeH));
+  function tap(x, y) {
+    const i = boxAt(x, y);
+    if (i >= 0) {
+      if (opened[i] && clock - opened[i] < 1) return;
+      opened[i] = clock;
+      if (!reduce) for (let k = 0; k < 36; k++) spark(boxes[i].x + boxes[i].w / 2, boxes[i].y + rh, 95, 1.3);
+      return;
+    }
+    if (reduce || !onTree(x, y)) return;
+    for (const l of tree.lamps) if (l.show && Math.hypot(l.px - x, l.py - y) < treeR * 0.34) l.poke = t;
+    const star = t > STAR && y < baseY - treeH * 0.92;
+    for (let k = 0; k < (star ? 80 : 20); k++) spark(x, y, star ? 150 : 60, star ? 1.8 : 1);
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    grab = { x: e.clientX, y: e.clientY, last: e.clientX, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!grab) { canvas.style.cursor = boxAt(e.clientX, e.clientY) >= 0 ? 'pointer' : onTree(e.clientX, e.clientY) ? 'grab' : ''; return; }
+    if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 7) grab.moved = true;
+    if (!grab.moved) return;
+    canvas.style.cursor = 'grabbing';
+    const d = (e.clientX - grab.last) / treeR;
+    grab.last = e.clientX;
+    spin += d;
+    spinV = lerp(spinV, d * 60, 0.35);
+  });
+  const release = e => {
+    if (grab && !grab.moved && e.type === 'pointerup') tap(e.clientX, e.clientY);
+    grab = null;
+    canvas.style.cursor = '';
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
     t = tick(dt);
+    clock += dt;
+    if (grab) spinV *= Math.exp(-dt * 6);
+    else { spinV = reduce ? 0 : clamp(spinV, -7, 7) * Math.exp(-dt * 1.4); spin += spinV * dt; }
     render(dt);
   }
 
@@ -663,6 +799,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     draw(v, dt, s);
     typeCode(v);
     msg.classList.toggle('show', v >= MESSAGE);
+    sub.classList.toggle('swap', v >= 34.8);
     bar.style.transform = `scaleX(${clamp(t / END)})`;
     if (t >= END !== ended) {
       ended = t >= END;
@@ -681,6 +818,8 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
 
   function play() { if (audio) audio.play().catch(() => { silent = true; }); }
   function replay() {
+    opened = [0, 0, 0, 0]; boxes = []; spin = spinV = 0;
+    for (const l of tree.lamps) l.poke = 0;
     t = 0; ignited = false; lastBar = -1; waited = 0; sparks = [];
     a.fill(0);
     if (audio && !audio.error) { silent = false; audio.currentTime = 0; play(); }

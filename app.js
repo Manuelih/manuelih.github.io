@@ -419,7 +419,7 @@
   const today = new Date();
   const season = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
   if (xmasBtn && (season || location.hash === '#natale')) {
-    const load = () => import('./christmas.js?v=1');
+    const load = () => import('./christmas.js?v=2');
     const song = new Audio();
     song.preload = 'none';
     song.src = 'audio/natale.mp3?v=1';
