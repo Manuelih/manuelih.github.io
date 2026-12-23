@@ -3,6 +3,7 @@
 
   const EN = {
     'nav.about': 'about', 'nav.now': 'now', 'nav.work': 'what I do', 'nav.stack': 'stack', 'nav.path': 'journey', 'nav.contact': 'contact',
+    'xmas.open': 'light up the tree',
     'hero.status': 'open to new projects',
     'hero.lead': "I'm Emanuele, 20. I write backends in Java and Kotlin, Discord bots, websites and web panels, and systems for Minecraft servers. Code built to hold up under load and to be maintained over time, not patches that break on the next update.",
     'hero.cta1': 'what I can build', 'hero.cta2': 'contact me',
@@ -383,7 +384,7 @@
   const canvas = $('#gl');
   (async () => {
     try {
-      const { createScene } = await import('./scene.js?v=15');
+      const { createScene } = await import('./scene.js?v=16');
       mark('three');
       sceneApi = createScene(canvas, { reduce, mobile, stage: $('.hero-stage'), anchors: SECTIONS });
       await sceneApi.ready;
@@ -411,6 +412,43 @@
     $('.now-play', nowBox).addEventListener('click', start);
     vid.addEventListener('play', () => nowBox.classList.add('playing'));
     vid.addEventListener('ended', () => nowBox.classList.remove('playing'));
+  }
+
+  // Natale: l'invito compare dal 1 dicembre al 6 gennaio, oppure sempre con #natale
+  const xmasBtn = $('#xmas-open');
+  const today = new Date();
+  const season = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+  if (xmasBtn && (season || location.hash === '#natale')) {
+    const load = () => import('./christmas.js?v=1');
+    const song = new Audio();
+    song.preload = 'none';
+    song.src = 'audio/natale.mp3?v=1';
+    let busy = false;
+    xmasBtn.hidden = false;
+    xmasBtn.addEventListener('pointerenter', () => { load().catch(() => {}); song.preload = 'auto'; }, { once: true });
+    xmasBtn.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      $('.now-video video')?.pause();
+      // play() va chiamato subito, dentro il clic, altrimenti il browser blocca l'audio
+      song.currentTime = 0;
+      song.play().catch(() => {});
+      try {
+        const { openChristmas } = await load();
+        sceneApi?.pause();
+        root.classList.add('xmas-on');
+        openChristmas({ audio: song, lang, reduce, onClose() {
+          root.classList.remove('xmas-on');
+          sceneApi?.resume();
+          busy = false;
+          xmasBtn.focus({ preventScroll: true });
+        } });
+      } catch (err) {
+        song.pause();
+        busy = false;
+        console.warn('Christmas scene unavailable:', err);
+      }
+    });
   }
 
   $('#year').textContent = new Date().getFullYear();

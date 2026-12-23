@@ -437,7 +437,8 @@ export function createScene(canvas, { reduce = false, mobile = false, stage = nu
     pending = true;
     requestAnimationFrame(() => { pending = false; st.cur = null; layout(); update(0); composer.render(0); if (firstFrame) { firstFrame(); firstFrame = null; } });
   };
-  const start = () => { last = performance.now(); renderer.setAnimationLoop(frame); };
+  let paused = false;
+  const start = () => { if (paused) return; last = performance.now(); renderer.setAnimationLoop(frame); };
   const stop = () => renderer.setAnimationLoop(null);
 
   const toNdc = e => st.target.set((e.clientX / st.w) * 2 - 1, -(e.clientY / st.h) * 2 + 1);
@@ -479,6 +480,8 @@ export function createScene(canvas, { reduce = false, mobile = false, stage = nu
     ready,
     setProgress(p) { st.progress = clamp01(p); },
     reveal() { if (st.revealAt < 0) st.revealAt = st.t; },
-    relayout: onResize
+    relayout: onResize,
+    pause() { paused = true; stop(); },
+    resume() { paused = false; if (!reduce && !document.hidden) start(); }
   };
 }
