@@ -352,18 +352,31 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
 /* natale */
 .xmas-open {
-  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40;
-  display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 13px; border-radius: 99px;
-  font-family: var(--mono); font-size: 13px; color: var(--text);
-  background: rgba(18,18,22,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,194,77,.32); box-shadow: 0 14px 40px -14px rgba(0,0,0,.9);
-  transition: opacity .8s var(--ease-out), transform .25s var(--ease-out), border-color .25s, box-shadow .25s;
+  position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px 4px;
+  font-family: var(--mono); isolation: isolate; transition: opacity .8s var(--ease-out);
+}
+.xmas-open::before {
+  content: ""; position: absolute; inset: -34px -40px -30px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(9,9,11,.94) 45%, rgba(9,9,11,0));
 }
 .xmas-open[hidden] { display: none; }
 .loading .xmas-open, .xmas-on .xmas-open { opacity: 0; pointer-events: none; }
-.xmas-open:hover { transform: translateY(-2px); border-color: rgba(255,194,77,.75); box-shadow: 0 14px 44px -10px rgba(255,194,77,.35); }
-.xmas-open svg { width: 24px; height: 24px; fill: none; stroke: #4fd3a8; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.xmas-open .top { fill: #ffc24d; stroke: none; animation: xmasStar 2.4s ease-in-out infinite; }
+.xmas-mini { white-space: pre; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.02; color: #2b7f6c; transition: color .4s, text-shadow .4s; }
+.xmas-mini i { font-style: normal; color: #6d6654; transition: color .3s, text-shadow .3s; }
+.xmas-mini b { color: #8a6440; }
+.xmas-mini .top { font-size: 1.35em; line-height: .6; color: #ffc24d; text-shadow: 0 0 12px rgba(255,194,77,.9); animation: xmasStar 2.4s ease-in-out infinite; }
+.xmas-label { font-size: 11px; color: var(--dim); transition: color .3s; }
+.xmas-open:is(:hover, :focus-visible) .xmas-mini { color: #4fd3a8; }
+.xmas-open:is(:hover, :focus-visible) .xmas-mini i { color: #ffd98a; text-shadow: 0 0 9px #ffc24d; }
+.xmas-open:is(:hover, :focus-visible) .xmas-mini i:nth-of-type(3n+2) { color: #ff6b6e; text-shadow: 0 0 9px var(--red); }
+.xmas-open:is(:hover, :focus-visible) .xmas-label { color: var(--text); }
+@media (max-width: 760px) {
+  .xmas-open { position: absolute; right: 14px; bottom: auto; top: calc(40svh - 62px); }
+  .xmas-open::before { display: none; }
+  .xmas-mini { font-size: 12px; }
+  .xmas-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 .xmas-on { overflow: hidden; }
 
 .xmas {
@@ -414,6 +427,11 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .xmas-sub { margin: 10px 0 0; font-family: var(--mono); font-size: 13px; color: #c9cede; opacity: 0; transition: opacity 1s 1s; text-shadow: 0 0 10px #05070f; }
 .xmas-msg.show .xmas-title span { opacity: 1; transform: none; }
 .xmas-msg.show .xmas-sub { opacity: 1; }
+.xmas-sub { display: grid; justify-items: center; }
+.xmas-sub span { grid-area: 1 / 1; transition: opacity .7s; }
+.xmas-sub span:last-child, .xmas-sub.swap span:first-child { opacity: 0; }
+.xmas-sub.swap span:last-child { opacity: 1; }
+.xmas canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 .xmas-end { display: flex; justify-content: center; gap: 10px; height: 0; opacity: 0; visibility: hidden; transition: height .7s var(--ease-out), margin .7s var(--ease-out), opacity .6s .2s, visibility 0s .7s; }
 .xmas.done .xmas-end { height: 46px; margin-top: 14px; opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s, 0s, .2s, 0s; }
 .xmas-end .btn { white-space: nowrap; }
@@ -427,6 +445,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .xmas:not(.side) .xmas-code { transition: opacity .7s; }
 .xmas.done:not(.side) .xmas-code { opacity: 0; }
 .xmas.short .xmas-msg { left: 17%; top: 50%; transform: translate(-50%, -50%); }
+.xmas.short .xmas-sub { font-size: 11px; max-width: 32vw; }
 .xmas.short .xmas-title { font-size: clamp(24px, 4.2vw, 40px); }
 .xmas.short .xmas-end { flex-direction: column; align-items: center; }
 .xmas.short.done .xmas-end { height: 102px; }
