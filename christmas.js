@@ -104,8 +104,8 @@ const HOUSE = [
 ];
 
 const TEXT = {
-  it: { title: 'Buon Natale', sub: 'da mqnuu', again: 'rivedi', back: 'torna al portfolio', close: 'Chiudi', mute: 'Disattiva audio', unmute: 'Attiva audio', label: 'Animazione di Natale', hint: 'apri i regali · trascina per girare l\'albero', gifts: ['0 bug', '20 TPS', 'caffè', 'build ok'] },
-  en: { title: 'Merry Christmas', sub: 'from mqnuu', again: 'replay', back: 'back to the portfolio', close: 'Close', mute: 'Mute', unmute: 'Unmute', label: 'Christmas animation', hint: 'open the gifts · drag to spin the tree', gifts: ['0 bugs', '20 TPS', 'coffee', 'build ok'] }
+  it: { title: 'Buon Natale', sub: 'da mqnuu', again: 'rivedi', back: 'torna al portfolio', close: 'Chiudi', mute: 'Disattiva audio', unmute: 'Attiva audio', volume: 'Volume', label: 'Animazione di Natale', hint: 'apri i regali · trascina per girare l\'albero', gifts: ['0 bug', '20 TPS', 'caffè', 'build ok'] },
+  en: { title: 'Merry Christmas', sub: 'from mqnuu', again: 'replay', back: 'back to the portfolio', close: 'Close', mute: 'Mute', unmute: 'Unmute', volume: 'Volume', label: 'Christmas animation', hint: 'open the gifts · drag to spin the tree', gifts: ['0 bugs', '20 TPS', 'coffee', 'build ok'] }
 };
 
 const envelope = y => 0.05 + 0.95 * Math.pow(clamp(1 - y), 0.92);
@@ -218,6 +218,7 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
   box.innerHTML = `
     <canvas aria-hidden="true"></canvas>
     <div class="xmas-top">
+      <label class="xmas-vol"><input type="range" min="0" max="100" step="1" aria-label="${tx.volume}"></label>
       <button class="xmas-btn xmas-sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
       <button class="xmas-btn xmas-close" type="button" aria-label="${tx.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -807,13 +808,38 @@ export function openChristmas({ audio, lang = 'it', reduce = false, onClose } = 
     }
   }
 
-  const soundBtn = $('.xmas-sound');
+  const soundBtn = $('.xmas-sound'), slider = $('.xmas-vol input');
+  let level = 70;
+  try { const v = parseInt(localStorage.getItem('xmas-volume'), 10); if (v >= 0 && v <= 100) level = v; } catch {}
+  // curva quadratica: l'orecchio sente cosi un aumento regolare
+  const applyLevel = () => { if (audio) audio.volume = (level / 100) ** 2; };
+  if (audio) {
+    // su iPhone e iPad il volume si regola solo dai tasti: li il cursore non serve
+    audio.volume = 0.5;
+    if (audio.volume !== 0.5) $('.xmas-vol').hidden = true;
+  } else $('.xmas-vol').hidden = true;
+  applyLevel();
   const showSound = () => {
-    const off = !audio || audio.muted;
+    const off = !audio || audio.muted || level === 0;
+    slider.value = off ? 0 : level;
+    slider.style.setProperty('--v', `${slider.value}%`);
     soundBtn.classList.toggle('muted', off);
     soundBtn.setAttribute('aria-label', off ? tx.unmute : tx.mute);
   };
-  soundBtn.addEventListener('click', () => { if (audio) audio.muted = !audio.muted; showSound(); });
+  const saveLevel = () => { try { localStorage.setItem('xmas-volume', level); } catch {} };
+  soundBtn.addEventListener('click', () => {
+    if (!audio) return;
+    if (level === 0) { level = 50; audio.muted = false; applyLevel(); saveLevel(); }
+    else audio.muted = !audio.muted;
+    showSound();
+  });
+  slider.addEventListener('input', () => {
+    level = +slider.value;
+    if (audio) audio.muted = false;
+    applyLevel();
+    saveLevel();
+    showSound();
+  });
   showSound();
 
   function play() { if (audio) audio.play().catch(() => { silent = true; }); }
