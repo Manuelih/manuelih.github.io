@@ -2,7 +2,7 @@
   'use strict';
 
   const EN = {
-    'nav.about': 'about', 'nav.now': 'now', 'nav.work': 'what I do', 'nav.stack': 'stack', 'nav.path': 'journey', 'nav.contact': 'contact',
+    'nav.about': 'about', 'nav.now': 'now', 'nav.work': 'what I do', 'nav.mods': 'mods', 'nav.stack': 'stack', 'nav.path': 'journey', 'nav.contact': 'contact',
     'xmas.open': 'light up the tree',
     'hero.status': 'open to new projects',
     'hero.lead': "I'm Emanuele, 20. I write backends in Java and Kotlin, Discord bots, websites and web panels, and systems for Minecraft servers. Code built to hold up under load and to be maintained over time, not patches that break on the next update.",
@@ -47,6 +47,9 @@
     'contact.big': 'Got a project in mind?<br><span class="red">Let\'s talk.</span>',
     'contact.sub': 'Tell me what you need, rough timing and budget. I usually reply the same day.',
     'contact.copy': 'copy',
+    'mods.title': 'my mods',
+    'mods.sub': 'The ones I made public, free to download. New releases are announced on the <a href="https://t.me/manuproject" target="_blank" rel="noopener">Telegram channel</a>.',
+    'foot.privacy': 'privacy', 'foot.cookie': 'cookie preferences',
     'foot': 'handwritten, three.js for the 3D', 'foot.top': 'back to top ↑'
   };
 
@@ -90,6 +93,7 @@
     showStep();
     restartTyping();
     runTerminal();
+    dispatchEvent(new CustomEvent('langchange', { detail: l }));
   }
 
   const P = '<span class="c-red">$</span> ';
@@ -368,14 +372,16 @@
     { sel: '#about', x: .44, y: .36, s: .16, e: .3 },
     { sel: '#now', x: -.44, y: .36, s: .16, e: .3 },
     { sel: '#work', x: .44, y: .36, s: .16, e: .3 },
-    { sel: '#stack', x: -.44, y: .36, s: .16, e: .3 },
-    { sel: '#path', x: .44, y: .36, s: .16, e: .3 },
+    { sel: '#mods', x: -.44, y: .36, s: .16, e: .3 },
+    { sel: '#stack', x: .44, y: .36, s: .16, e: .3 },
+    { sel: '#path', x: -.44, y: .36, s: .16, e: .3 },
     { sel: '#contact', x: 0, y: .3, s: .22, e: .45 }
   ] : [
     { sel: '.hero', x: .2, y: 0, s: .7, e: 1 },
     { sel: '#about', x: .3, y: .04, s: .55, e: .55 },
     { sel: '#now', x: .2, y: 0, s: .8, e: .6 },
     { sel: '#work', x: 0, y: 0, s: .85, e: .45 },
+    { sel: '#mods', x: .36, y: 0, s: .5, e: .5 },
     { sel: '#stack', x: .32, y: .06, s: .5, e: .55 },
     { sel: '#path', x: .35, y: 0, s: .45, e: .6 },
     { sel: '#contact', x: .27, y: .04, s: .55, e: .8 }

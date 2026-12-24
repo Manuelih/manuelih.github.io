@@ -11,14 +11,12 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M9 11l6 5-6 5' stroke='%23ff3b3f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='17' y='19' width='7' height='3' rx='1.5' fill='%23ff3b3f'/%3E%3C/svg%3E">
 <script>document.documentElement.classList.add('loading');setTimeout(function(){document.documentElement.classList.remove('loading')},12000);</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/"}}</script>
+<link rel="modulepreload" href="lib/three/three.module.js">
+<link rel="modulepreload" href="lib/three/three.core.js">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -37,9 +35,10 @@
     <a href="#about"><span>01</span><b data-i18n="nav.about">chi sono</b></a>
     <a href="#now"><span>02</span><b data-i18n="nav.now">adesso</b></a>
     <a href="#work"><span>03</span><b data-i18n="nav.work">cosa faccio</b></a>
-    <a href="#stack"><span>04</span><b data-i18n="nav.stack">stack</b></a>
-    <a href="#path"><span>05</span><b data-i18n="nav.path">percorso</b></a>
-    <a href="#contact"><span>06</span><b data-i18n="nav.contact">contatti</b></a>
+    <a href="#mods"><span>04</span><b data-i18n="nav.mods">mod</b></a>
+    <a href="#stack"><span>05</span><b data-i18n="nav.stack">stack</b></a>
+    <a href="#path"><span>06</span><b data-i18n="nav.path">percorso</b></a>
+    <a href="#contact"><span>07</span><b data-i18n="nav.contact">contatti</b></a>
   </nav>
   <div class="nav-right">
     <button class="lang" type="button" aria-label="Cambia lingua"><span data-l="it">IT</span><i>/</i><span data-l="en">EN</span></button>
@@ -184,8 +183,15 @@
     </div>
   </section>
 
+  <section class="section" id="mods">
+    <header class="sec-head"><span class="sec-num">04</span><h2 data-i18n="mods.title">le mie mod</h2><span class="sec-line"></span></header>
+    <p class="sec-sub" data-i18n="mods.sub">Quelle che ho reso pubbliche, da scaricare gratis. Quando ne esce una nuova la annuncio sul <a href="https://t.me/manuproject" target="_blank" rel="noopener">canale Telegram</a>.</p>
+    <div class="mods" id="mods-list" aria-live="polite"></div>
+    <noscript><p>Per vedere le mod serve JavaScript. Le trovi anche su <a href="https://t.me/manuproject">t.me/manuproject</a>.</p></noscript>
+  </section>
+
   <section class="section" id="stack">
-    <header class="sec-head"><span class="sec-num">04</span><h2 data-i18n="stack.title">stack</h2><span class="sec-line"></span></header>
+    <header class="sec-head"><span class="sec-num">05</span><h2 data-i18n="stack.title">stack</h2><span class="sec-line"></span></header>
     <p class="sec-sub" data-i18n="stack.sub">Gli strumenti che uso ogni giorno, dall'editor al server acceso.</p>
     <div class="stack">
       <div class="stack-item"><img src="img/stack/java.svg" alt="" width="48" height="48" loading="lazy"><span class="tk">Java</span><span data-i18n="st.java">backend &amp; plugin</span></div>
@@ -210,7 +216,7 @@
   </section>
 
   <section class="section" id="path">
-    <header class="sec-head"><span class="sec-num">05</span><h2 data-i18n="path.title">percorso</h2><span class="sec-line"></span></header>
+    <header class="sec-head"><span class="sec-num">06</span><h2 data-i18n="path.title">percorso</h2><span class="sec-line"></span></header>
     <ol class="timeline">
       <li><span class="tl-when" data-i18n="tl.1w">oggi</span><div><h3 data-i18n="tl.1t">AtlantisRP e lavori freelance</h3><p data-i18n="tl.1d">Sviluppo per AtlantisRP, roleplay italiano su Minecraft. In parallelo prendo lavori freelance: backend, bot Discord, siti e plugin su misura.</p><div class="tags"><span>Java 21</span><span>Kotlin</span><span>TypeScript</span><span>Linux</span></div></div></li>
       <li><span class="tl-when">2025</span><div><h3 data-i18n="tl.2t">Le prime mod</h3><p data-i18n="tl.2d">Passo anche a Fabric e Forge: mixin, pacchetti tra client e server, entità animate. Prima volta con codice che gira sul computer di chi gioca.</p><div class="tags"><span>Fabric</span><span>Forge</span><span>Mixin</span></div></div></li>
@@ -221,7 +227,7 @@
   </section>
 
   <section class="section" id="contact">
-    <header class="sec-head"><span class="sec-num">06</span><h2 data-i18n="contact.title">contatti</h2><span class="sec-line"></span></header>
+    <header class="sec-head"><span class="sec-num">07</span><h2 data-i18n="contact.title">contatti</h2><span class="sec-line"></span></header>
     <div class="contact">
       <div data-speed="0.08">
         <p class="contact-big" data-i18n="contact.big">Hai un progetto in mente?<br><span class="red">Parliamone.</span></p>
@@ -239,6 +245,7 @@
 <footer class="foot">
   <span>© <span id="year">2026</span> mqnuu</span>
   <span class="mono-dim" data-i18n="foot">scritto a mano, three.js per il 3D</span>
+  <span class="foot-legal"><a href="privacy.html" data-i18n="foot.privacy">privacy</a><button type="button" id="cookie-prefs" data-i18n="foot.cookie">preferenze cookie</button></span>
   <a href="#top" data-i18n="foot.top">torna su ↑</a>
 </footer>
 
@@ -252,6 +259,7 @@
   <span class="xmas-label" data-i18n="xmas.open">accendi l'albero</span>
 </button>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
+<script src="mods.js?v=1"></script>
 </body>
 </html>
